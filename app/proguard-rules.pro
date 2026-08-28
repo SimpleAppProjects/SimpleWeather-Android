@@ -16,16 +16,6 @@
 #   public *;
 #}
 
--keep class com.google.android.gms.** { *; }
--dontwarn com.google.android.gms.**
-
--keep public class * implements com.bumptech.glide.module.GlideModule
--keep public class * extends com.bumptech.glide.module.AppGlideModule
--keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
-  **[] $VALUES;
-  public *;
-}
-
 # Crashlytics
 -keepattributes SourceFile,LineNumberTable        # Keep file names/line numbers
 -keep public class * extends java.lang.Exception  # Keep custom exceptions (opt)
@@ -41,9 +31,6 @@
 -keep public enum com.thewizrd.simpleweather.main.WeatherListType {
   public *;
 }
-
-# RevenueCat
--keep class com.revenuecat.purchases.** { *; }
 
 # Widgets
 -keepclassmembers class com.thewizrd.simpleweather.R$id {
