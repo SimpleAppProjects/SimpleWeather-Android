@@ -16,6 +16,8 @@
 #   public *;
 #}
 
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite
+
 # Crashlytics
 -keepattributes SourceFile,LineNumberTable        # Keep file names/line numbers
 -keep public class * extends java.lang.Exception  # Keep custom exceptions (opt)
