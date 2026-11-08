@@ -142,6 +142,12 @@ class App : Application(), ActivityLifecycleCallbacks, Configuration.Provider {
                 vmPolicy.detectIncorrectContextUse()
                     .detectUnsafeIntentLaunch()
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                vmPolicy.detectBlockedBackgroundActivityLaunch()
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                vmPolicy.detectImplicitUriPermissionGrant()
+            }
 
             StrictMode.setVmPolicy(vmPolicy.build())
         }
