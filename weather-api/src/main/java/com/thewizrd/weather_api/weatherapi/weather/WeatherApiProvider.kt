@@ -31,6 +31,7 @@ import com.thewizrd.weather_api.smc.SunMoonCalcProvider
 import com.thewizrd.weather_api.utils.APIRequestUtils.checkForErrors
 import com.thewizrd.weather_api.utils.APIRequestUtils.checkRateLimit
 import com.thewizrd.weather_api.utils.APIRequestUtils.throwIfRateLimited
+import com.thewizrd.weather_api.utils.addAndroidPackageHeader
 import com.thewizrd.weather_api.utils.logMissingIcon
 import com.thewizrd.weather_api.weatherModule
 import com.thewizrd.weather_api.weatherdata.WeatherProviderImpl
@@ -60,6 +61,7 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
             BASE_URL + "forecast.json?q=%s&days=1&hour=6&aqi=no&alerts=yes&lang=%s&key=%s"
         private const val POLLEN_QUERY_URL =
             BASE_URL + "current.json?q=%s&pollen=yes&key=%s"
+        private const val MINUTELY_QUERY_URL = BASE_URL + "minutely.json?q=%s&lang=%s&key=%s"
     }
 
     init {
@@ -125,6 +127,7 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
                         .build()
                 )
                 .url(String.format(KEYCHECK_QUERY_URL, key))
+                .addAndroidPackageHeader(context)
                 .build()
 
             // Connect to webstream
@@ -174,6 +177,7 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
 
             val client = sharedDeps.httpClient
             var response: Response? = null
+            var minutelyResponse: Response? = null
             var wEx: WeatherException? = null
 
             try {
@@ -187,6 +191,13 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
                 val request = Request.Builder()
                     .cacheRequestIfNeeded(isKeyRequired(), 20, TimeUnit.MINUTES)
                     .url(String.format(WEATHER_QUERY_URL, query, locale, key))
+                    .addAndroidPackageHeader(context)
+                    .build()
+
+                val minutelyRequest = Request.Builder()
+                    .cacheRequestIfNeeded(isKeyRequired(), 15, TimeUnit.MINUTES)
+                    .url(String.format(MINUTELY_QUERY_URL, query, locale, key))
+                    .addAndroidPackageHeader(context)
                     .build()
 
                 // Connect to webstream
@@ -204,9 +215,18 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
                 // End Stream
                 stream.closeQuietly()
 
-                requireNotNull(root) { "ForecastResponse is null" }
+                val minutelyRoot = runCatching {
+                    minutelyResponse = client.newCall(minutelyRequest).await()
+                    checkForErrors(minutelyResponse)
+                    minutelyResponse.getStream().use {
+                        JSONParser.deserializer<MinutelyResponse>(it, MinutelyResponse::class.java)
+                    }
+                }.getOrNull()
 
-                weather = createWeatherData(root)
+                requireNotNull(root) { "ForecastResponse is null" }
+                requireNotNull(minutelyRoot) { "MinutelyResponse is null" }
+
+                weather = createWeatherData(root, minutelyRoot)
             } catch (ex: Exception) {
                 weather = null
                 if (ex is IOException) {
@@ -263,6 +283,7 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
                             key
                         )
                     )
+                    .addAndroidPackageHeader(context)
                     .build()
 
                 // Connect to webstream
@@ -326,6 +347,7 @@ class WeatherApiProvider : WeatherProviderImpl(), WeatherAlertProvider, PollenPr
                             key
                         )
                     )
+                    .addAndroidPackageHeader(context)
                     .build()
 
                 // Connect to webstream
