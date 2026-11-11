@@ -4,6 +4,7 @@
 package com.thewizrd.simpleweather.extras
 
 import android.content.Context
+import androidx.preference.Preference
 import com.thewizrd.shared_resources.sharedDeps
 import com.thewizrd.simpleweather.preferences.SettingsActivity
 import com.thewizrd.simpleweather.setup.SetupActivity
@@ -44,4 +45,12 @@ fun enableAdditionalRefreshIntervals(): Boolean {
 
 fun checkPremiumStatus() {
     // no-op
+}
+
+fun isPremiumSupported(): Boolean {
+    return false
+}
+
+fun SettingsActivity.SettingsFragment.createPremiumPreference(): Preference? {
+    return null
 }
