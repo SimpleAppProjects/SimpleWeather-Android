@@ -11,7 +11,7 @@ ksp_version = "2.3.6"
 
 desugar_version = '2.1.5'
 
-firebase_version = "35.1.0"
+firebase_version = "35.2.0"
 firebaseCrashlyticsGradleVersion = "3.0.8"
 firebasePerfPluginVersion = "2.0.2"
 gms_location_version = "21.4.0"
@@ -19,7 +19,7 @@ gms_base_version = "18.11.1"
 gms_basement_version = "18.12.0"
 gms_tasks_version = "18.4.1"
 gms_wearable_version = "20.0.1"
-googleServicesVersion = "4.5.0"
+googleServicesVersion = "4.6.0"
 
 annotation_version = "1.11.0"
 activity_version = "1.13.0"
@@ -68,7 +68,7 @@ moshi_version = '1.15.2'
 okhttp_version = "5.5.1"
 timber_version = '5.0.1'
 
-revcat_version = "11.2.0"
+revcat_version = "11.3.0"
 
 [libraries]
 com-google-devtools-ksp-gradle-plugin = { module = "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin", version.ref = "ksp_version" }
