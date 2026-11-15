@@ -13,6 +13,7 @@ import com.thewizrd.shared_resources.okhttp3.OkHttp3Utils.await
 import com.thewizrd.shared_resources.okhttp3.OkHttp3Utils.getStream
 import com.thewizrd.shared_resources.remoteconfig.remoteConfigService
 import com.thewizrd.shared_resources.sharedDeps
+import com.thewizrd.shared_resources.utils.DateTimeUtils
 import com.thewizrd.shared_resources.utils.JSONParser
 import com.thewizrd.shared_resources.utils.LocaleUtils
 import com.thewizrd.shared_resources.utils.LocationUtils
@@ -47,7 +48,7 @@ import java.util.concurrent.TimeUnit
 
 class ECCCWeatherProvider : WeatherProviderImpl() {
     companion object {
-        private const val BASE_URL = "https://app.weather.gc.ca/v2/%s/Location/%s"
+        private const val BASE_URL = "https://app.weather.gc.ca/v3/%s/Location/%s"
     }
 
     init {
@@ -196,7 +197,10 @@ class ECCCWeatherProvider : WeatherProviderImpl() {
             SolCalcAstroProvider().getAstronomyData(location, weather.condition!!.observationTime)
         }
 
-        if (weather.astronomy != null) {
+        if (weather.astronomy != null && weather.astronomy?.sunrise?.isAfter(DateTimeUtils.LOCALDATETIME_MIN) == true && weather.astronomy?.sunset?.isAfter(
+                DateTimeUtils.LOCALDATETIME_MIN
+            ) == true
+        ) {
             weather.astronomy!!.moonrise = newAstro.moonrise
             weather.astronomy!!.moonset = newAstro.moonset
         } else {

@@ -29,12 +29,12 @@ import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceViewHolder
-import com.google.android.material.R as materialRes
 import com.thewizrd.shared_resources.di.settingsManager
 import com.thewizrd.shared_resources.utils.Colors
 import com.thewizrd.shared_resources.utils.ContextUtils.getAttrColor
 import com.thewizrd.shared_resources.utils.UserThemeMode
 import com.thewizrd.simpleweather.R
+import com.google.android.material.R as materialRes
 
 /**
  * A custom adapter for displaying settings preferences in a list, handling rounded corners for
@@ -214,6 +214,10 @@ class SettingsPreferenceGroupAdapter(preferenceGroup: PreferenceGroup) :
 
     @DrawableRes
     protected fun getRoundCornerDrawableRes(position: Int): Int {
+        if (position >= mRoundCornerMappingList.size || position < 0) {
+            return 0
+        }
+
         val cornerType = mRoundCornerMappingList[position]
 
         if ((cornerType and ROUND_CORNER_CENTER) == 0) {
