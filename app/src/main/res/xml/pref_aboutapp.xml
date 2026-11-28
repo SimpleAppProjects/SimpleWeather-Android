@@ -60,7 +60,7 @@
             app:icon="@drawable/ic_outline_contract">
             <intent
                 android:action="android.intent.action.VIEW"
-                android:data="https://play.google.com/about/play-terms/" />
+                android:data="https://simpleweather-91d01.web.app/terms-of-use" />
         </Preference>
 
     </PreferenceCategory>
