@@ -160,15 +160,27 @@ fun createAstronomy(riseSet: RiseSet?): Astronomy {
     return Astronomy().apply {
         val now = LocalDate.now()
 
-        riseSet?.rise?.let {
-            sunrise = it.time?.let { time24hr ->
-                LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
-            }
+        riseSet?.rise?.let { riseTime ->
+            sunrise = runCatching {
+                riseTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
+                }
+            }.recoverCatching {
+                riseTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H'h'mm")).atDate(now)
+                }
+            }.getOrNull()
         }
-        riseSet?.set?.let {
-            sunset = it.time?.let { time24hr ->
-                LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
-            }
+        riseSet?.set?.let { setTime ->
+            sunset = runCatching {
+                setTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
+                }
+            }.recoverCatching {
+                setTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H'h'mm")).atDate(now)
+                }
+            }.getOrNull()
         }
 
         if (sunrise == null) {

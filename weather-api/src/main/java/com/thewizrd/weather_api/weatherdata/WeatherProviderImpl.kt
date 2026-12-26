@@ -3,7 +3,6 @@ package com.thewizrd.weather_api.weatherdata
 import android.location.Location
 import android.util.Log
 import androidx.annotation.CallSuper
-import com.thewizrd.shared_resources.BuildConfig
 import com.thewizrd.shared_resources.R
 import com.thewizrd.shared_resources.appLib
 import com.thewizrd.shared_resources.exceptions.ErrorStatus
@@ -28,6 +27,7 @@ import com.thewizrd.shared_resources.weatherdata.model.ForecastExtras
 import com.thewizrd.shared_resources.weatherdata.model.UV
 import com.thewizrd.shared_resources.weatherdata.model.Weather
 import com.thewizrd.shared_resources.weatherdata.model.WeatherAlert
+import com.thewizrd.weather_api.BuildConfig
 import com.thewizrd.weather_api.aqicn.AQICNData
 import com.thewizrd.weather_api.aqicn.AQICNProvider
 import com.thewizrd.weather_api.extras.isPremiumEnabled
