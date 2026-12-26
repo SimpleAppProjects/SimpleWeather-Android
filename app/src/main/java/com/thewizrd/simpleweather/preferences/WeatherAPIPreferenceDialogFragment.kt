@@ -110,7 +110,7 @@ class WeatherAPIPreferenceDialogFragment : PreferenceDialogFragmentCompat() {
                 if (view is CheckedTextView) {
                     view.checkMarkDrawable =
                         if (isPremiumWeatherAPI(mEntryValues!![position].toString())) {
-                            ContextCompat.getDrawable(view.context, R.drawable.ic_star_24dp)
+                            ContextCompat.getDrawable(view.context, R.drawable.ic_workspace_premium)
                         } else null
                     view.checkMarkTintList = ColorStateList.valueOf(0xFFFFD700.toInt())
                 }
