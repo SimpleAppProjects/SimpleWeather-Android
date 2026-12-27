@@ -29,6 +29,7 @@ import com.thewizrd.shared_resources.weatherdata.model.Forecast
 import com.thewizrd.shared_resources.weatherdata.model.ForecastExtras
 import com.thewizrd.shared_resources.weatherdata.model.HourlyForecast
 import com.thewizrd.shared_resources.weatherdata.model.Location
+import com.thewizrd.shared_resources.weatherdata.model.MinutelyForecast
 import com.thewizrd.shared_resources.weatherdata.model.MoonPhase
 import com.thewizrd.shared_resources.weatherdata.model.Pollen
 import com.thewizrd.shared_resources.weatherdata.model.Precipitation
@@ -46,7 +47,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @SuppressLint("VisibleForTests")
-fun createWeatherData(root: ForecastResponse): Weather {
+fun createWeatherData(root: ForecastResponse, minutelyRoot: MinutelyResponse): Weather {
     return Weather().apply {
         location = createLocation(root.location!!)
         val tzid = ZoneIdCompat.of(root.location!!.tzId)
@@ -82,6 +83,15 @@ fun createWeatherData(root: ForecastResponse): Weather {
             }
 
             forecast!!.add(fcast)
+        }
+
+        // Minutely Forecast
+        minForecast = minutelyRoot.minutely?.minute?.map { minute ->
+            MinutelyForecast().apply {
+                date = Instant.ofEpochSecond(minute.timeEpoch!!).atZone(ZoneOffset.UTC)
+                    .withZoneSameInstant(tzid)
+                rainMm = minute.precipMmH
+            }
         }
 
         condition = createCondition(root.current!!, tzid)

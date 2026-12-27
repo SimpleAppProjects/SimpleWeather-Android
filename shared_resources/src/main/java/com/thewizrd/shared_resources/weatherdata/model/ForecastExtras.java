@@ -362,11 +362,11 @@ public class ForecastExtras extends CustomJsonObject {
 
             // "feelslike_f" : ""
             writer.name("feelslike_f");
-            writer.value(feelslikeF);
+            writer.value(NumberUtils.toJSONValue(feelslikeF));
 
             // "feelslike_c" : ""
             writer.name("feelslike_c");
-            writer.value(feelslikeC);
+            writer.value(NumberUtils.toJSONValue(feelslikeC));
 
             // "humidity" : ""
             writer.name("humidity");
@@ -374,15 +374,15 @@ public class ForecastExtras extends CustomJsonObject {
 
             // "dewpoint_f" : ""
             writer.name("dewpoint_f");
-            writer.value(dewpointF);
+            writer.value(NumberUtils.toJSONValue(dewpointF));
 
             // "dewpoint_c" : ""
             writer.name("dewpoint_c");
-            writer.value(dewpointC);
+            writer.value(NumberUtils.toJSONValue(dewpointC));
 
             // "uv_index" : ""
             writer.name("uv_index");
-            writer.value(uvIndex);
+            writer.value(NumberUtils.toJSONValue(uvIndex));
 
             // "pop" : ""
             writer.name("pop");
@@ -394,27 +394,27 @@ public class ForecastExtras extends CustomJsonObject {
 
             // "qpf_rain_in" : ""
             writer.name("qpf_rain_in");
-            writer.value(qpfRainIn);
+            writer.value(NumberUtils.toJSONValue(qpfRainIn));
 
             // "qpf_rain_mm" : ""
             writer.name("qpf_rain_mm");
-            writer.value(qpfRainMm);
+            writer.value(NumberUtils.toJSONValue(qpfRainMm));
 
             // "qpf_snow_in" : ""
             writer.name("qpf_snow_in");
-            writer.value(qpfSnowIn);
+            writer.value(NumberUtils.toJSONValue(qpfSnowIn));
 
             // "qpf_snow_cm" : ""
             writer.name("qpf_snow_cm");
-            writer.value(qpfSnowCm);
+            writer.value(NumberUtils.toJSONValue(qpfSnowCm));
 
             // "pressure_mb" : ""
             writer.name("pressure_mb");
-            writer.value(pressureMb);
+            writer.value(NumberUtils.toJSONValue(pressureMb));
 
             // "pressure_in" : ""
             writer.name("pressure_in");
-            writer.value(pressureIn);
+            writer.value(NumberUtils.toJSONValue(pressureIn));
 
             // "wind_degrees" : ""
             writer.name("wind_degrees");
@@ -422,27 +422,27 @@ public class ForecastExtras extends CustomJsonObject {
 
             // "wind_mph" : ""
             writer.name("wind_mph");
-            writer.value(windMph);
+            writer.value(NumberUtils.toJSONValue(windMph));
 
             // "wind_kph" : ""
             writer.name("wind_kph");
-            writer.value(windKph);
+            writer.value(NumberUtils.toJSONValue(windKph));
 
             // "visibility_mi" : ""
             writer.name("visibility_mi");
-            writer.value(visibilityMi);
+            writer.value(NumberUtils.toJSONValue(visibilityMi));
 
             // "visibility_km" : ""
             writer.name("visibility_km");
-            writer.value(visibilityKm);
+            writer.value(NumberUtils.toJSONValue(visibilityKm));
 
             // "windgust_mph" : ""
             writer.name("windgust_mph");
-            writer.value(windGustMph);
+            writer.value(NumberUtils.toJSONValue(windGustMph));
 
             // "windgust_kph" : ""
             writer.name("windgust_kph");
-            writer.value(windGustKph);
+            writer.value(NumberUtils.toJSONValue(windGustKph));
 
             // }
             writer.endObject();

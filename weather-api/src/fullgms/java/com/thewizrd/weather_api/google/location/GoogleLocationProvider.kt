@@ -78,7 +78,7 @@ class GoogleLocationProvider : WeatherLocationProviderImpl() {
     private val placesClient: PlacesClient
         get() {
             val ctx = sharedDeps.context
-            Places.initialize(ctx, getAPIKey()!!, LocaleUtils.getLocale())
+            Places.initializeWithNewPlacesApiEnabled(ctx, getAPIKey()!!, LocaleUtils.getLocale())
             return Places.createClient(ctx)
         }
 

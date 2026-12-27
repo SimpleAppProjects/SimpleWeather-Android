@@ -15,3 +15,14 @@ fun WearAppTheme(
         content = content
     )
 }
+
+@Composable
+fun PremiumAppTheme(
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = premiumColorScheme,
+        typography = WearTypography,
+        content = content
+    )
+}

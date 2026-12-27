@@ -55,4 +55,13 @@ object NumberUtils {
     fun Double?.getValueOrDefault(defaultValue: Double): Double {
         return this ?: defaultValue
     }
+
+    @JvmStatic
+    fun Float?.toJSONValue(): Float? {
+        if (this == null || this.isNaN() || this.isInfinite()) {
+            return null
+        }
+
+        return this
+    }
 }

@@ -14,7 +14,6 @@ import com.thewizrd.common.commonModule
 import com.thewizrd.common.controls.WeatherUiModel
 import com.thewizrd.shared_resources.AppState
 import com.thewizrd.shared_resources.ApplicationLib
-import com.thewizrd.shared_resources.DateTimeConstants
 import com.thewizrd.shared_resources.SharedModule
 import com.thewizrd.shared_resources.appLib
 import com.thewizrd.shared_resources.di.settingsManager
@@ -31,10 +30,10 @@ import com.thewizrd.shared_resources.utils.DateTimeUtils
 import com.thewizrd.shared_resources.utils.JSONParser
 import com.thewizrd.shared_resources.utils.LocaleUtils
 import com.thewizrd.shared_resources.utils.StringUtils.isNullOrWhitespace
-import com.thewizrd.shared_resources.utils.ZoneIdCompat
+import com.thewizrd.shared_resources.weatherdata.PollenProvider
 import com.thewizrd.shared_resources.weatherdata.WeatherAPI
 import com.thewizrd.shared_resources.weatherdata.WeatherProvider
-import com.thewizrd.shared_resources.weatherdata.auth.BasicAuthProviderKey
+import com.thewizrd.shared_resources.weatherdata.auth.ProviderAppKey
 import com.thewizrd.shared_resources.weatherdata.model.Weather
 import com.thewizrd.simpleweather.images.ImageDatabase
 import com.thewizrd.simpleweather.images.model.ImageData
@@ -45,12 +44,10 @@ import com.thewizrd.weather_api.google.location.GoogleLocationProvider
 import com.thewizrd.weather_api.google.location.getFromLocationNameAsync
 import com.thewizrd.weather_api.google.location.isGeocoderAvailable
 import com.thewizrd.weather_api.google.pollen.GooglePollenProvider
-import com.thewizrd.weather_api.here.auth.hereOAuthService
 import com.thewizrd.weather_api.locationiq.LocationIQProvider
 import com.thewizrd.weather_api.nws.SolCalcAstroProvider
 import com.thewizrd.weather_api.nws.alerts.NWSAlertProvider
 import com.thewizrd.weather_api.smc.SunMoonCalcProvider
-import com.thewizrd.weather_api.tomorrow.TomorrowIOWeatherProvider
 import com.thewizrd.weather_api.weatherModule
 import com.thewizrd.weather_api.weatherapi.location.WeatherApiLocationProvider
 import com.thewizrd.weather_api.weatherkit.CurrentWeather
@@ -59,6 +56,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -156,11 +154,22 @@ class UnitTests {
     @Throws(WeatherException::class)
     @Test
     fun getHEREWeather() {
+        val originalKey = settingsManager.getAPIKey(WeatherAPI.HERE)
+
+        settingsManager.setPersonalKey(WeatherAPI.HERE, true)
+        settingsManager.setAPIKey(
+            WeatherAPI.HERE,
+            ProviderAppKey("HERE_appid_REPLACE_VALUE", "HERE_appCode_REPLACE_VALUE").toString()
+        )
+
         runBlocking(Dispatchers.Default) {
             val provider = weatherModule.weatherManager.getWeatherProvider(WeatherAPI.HERE)
             val weather = getWeather(provider)
             assertTrue(weather.isValid && WeatherUiModel(weather).isValid)
         }
+
+        settingsManager.setAPIKey(WeatherAPI.HERE, originalKey)
+        settingsManager.setPersonalKey(WeatherAPI.HERE, false)
     }
 
     @Throws(WeatherException::class)
@@ -207,28 +216,6 @@ class UnitTests {
                 weatherModule.weatherManager.getWeatherProvider(WeatherAPI.OPENWEATHERMAP)
             val weather = getWeather(provider)
             assertTrue(weather.isValid && WeatherUiModel(weather).isValid)
-        }
-    }
-
-    @Throws(WeatherException::class)
-    @Test
-    fun getWUnlockedWeather() {
-        runBlocking(Dispatchers.Default) {
-            val provider =
-                weatherModule.weatherManager.getWeatherProvider(WeatherAPI.WEATHERUNLOCKED)
-            val weather = getWeather(provider)
-            assertTrue(!weather.forecast.isNullOrEmpty() && !weather.hrForecast.isNullOrEmpty())
-            assertTrue(weather.isValid && WeatherUiModel(weather).isValid)
-        }
-    }
-
-    @Test
-    fun getHEREOAuthToken() {
-        runBlocking(Dispatchers.Default) {
-            val token = withContext(Dispatchers.IO) {
-                hereOAuthService.getBearerToken(true)
-            }
-            assertFalse(token.isNullOrEmpty())
         }
     }
 
@@ -511,6 +498,22 @@ class UnitTests {
         }
     }
 
+    @Test
+    fun getWeatherAPIPollenData() {
+        runBlocking(Dispatchers.Default) {
+            val provider = weatherModule.weatherManager.getWeatherProvider(WeatherAPI.WEATHERAPI)
+            val location =
+                provider.getLocation(Coordinate(34.0207305, -118.6919157))?.toLocationData()
+            assertNotNull(location)
+            if (provider is PollenProvider) {
+                val pollenData = provider.getPollenData(location!!)
+                assertNotNull(pollenData)
+            } else {
+                throw IllegalStateException("provider is not PollenProvider")
+            }
+        }
+    }
+
     @Throws(WeatherException::class)
     @Test
     fun getTomorrowIOWeather() {
@@ -548,66 +551,6 @@ class UnitTests {
 
         settingsManager.setAPIKey(WeatherAPI.WEATHERBITIO, originalKey)
         settingsManager.setPersonalKey(WeatherAPI.WEATHERBITIO, false)
-    }
-
-    @Test
-    fun getPollenData() {
-        val originalKey = settingsManager.getAPIKey(WeatherAPI.TOMORROWIO)
-
-        settingsManager.setPersonalKey(WeatherAPI.TOMORROWIO, true)
-        settingsManager.setAPIKey(WeatherAPI.TOMORROWIO, "TomorrowIo_REPLACE_VALUE")
-
-        runBlocking(Dispatchers.Default) {
-            val provider = TomorrowIOWeatherProvider()
-            val location =
-                provider.getLocation(Coordinate(34.0207305, -118.6919157))?.toLocationData()
-            assertNotNull(location)
-            val pollenData = provider.getPollenData(location!!)
-            assertNotNull(pollenData)
-        }
-
-        settingsManager.setAPIKey(WeatherAPI.TOMORROWIO, originalKey)
-        settingsManager.setPersonalKey(WeatherAPI.TOMORROWIO, false)
-    }
-
-    @Throws(WeatherException::class)
-    @Test
-    fun getMeteomaticsWeather() {
-        val originalKey = settingsManager.getAPIKey(WeatherAPI.METEOMATICS)
-
-        settingsManager.setPersonalKey(WeatherAPI.METEOMATICS, true)
-        settingsManager.setAPIKey(
-            WeatherAPI.METEOMATICS,
-            BasicAuthProviderKey("username", "password").toString()
-        )
-
-        runBlocking(Dispatchers.Default) {
-            val provider =
-                weatherModule.weatherManager.getWeatherProvider(WeatherAPI.METEOMATICS)
-            val weather =
-                getWeather(provider, Coordinate(52.22, 20.97))
-            assertTrue(weather.isValid && WeatherUiModel(weather).isValid)
-        }
-
-        settingsManager.setAPIKey(WeatherAPI.METEOMATICS, originalKey)
-        settingsManager.setPersonalKey(WeatherAPI.METEOMATICS, false)
-    }
-
-    @Test
-    fun tzdbTest() {
-        val tzLong = "Asia/Qostanay" // tzdb - 2018h
-
-        val zId = ZoneIdCompat.of(tzLong)
-        assertNotNull(zId)
-
-        val zDT = ZonedDateTime.now(zId)
-        val zStr = zDT.format(
-            DateTimeUtils.ofPatternForUserLocale(DateTimeConstants.TIMEZONE_NAME)
-        )
-        Log.d("tzdbtest", "DT = ${zDT.format(DateTimeFormatter.ISO_ZONED_DATE_TIME)}")
-        Log.d("tzdbtest", "Z = $zStr")
-
-        assertTrue(zStr == "Asia/Qostanay" || zStr == "GMT+06:00")
     }
 
     @Throws(WeatherException::class)
@@ -736,39 +679,42 @@ class UnitTests {
     @Test
     fun test500error() {
         val request = Request.Builder()
-            .url("https://httpstat.us/500")
+            .url("https://mock.httpstatus.codes/status/500")
             .build()
 
         val client = sharedDeps.httpClient
 
         runBlocking {
-            client.newCall(request).await()
+            val response = client.newCall(request).await()
+            assertEquals(500, response.code)
         }
     }
 
     @Test
     fun test502error() {
         val request = Request.Builder()
-            .url("https://httpstat.us/502?sleep=1000")
+            .url("https://mock.httpstatus.codes/status/502?delay=1000")
             .build()
 
         val client = sharedDeps.httpClient
 
         runBlocking {
-            client.newCall(request).await()
+            val response = client.newCall(request).await()
+            assertEquals(502, response.code)
         }
     }
 
     @Test
     fun test504error() {
         val request = Request.Builder()
-            .url("https://httpstat.us/504?sleep=1000")
+            .url("https://mock.httpstatus.codes/status/504?delay=1000")
             .build()
 
         val client = sharedDeps.httpClient
 
         runBlocking {
-            client.newCall(request).await()
+            val response = client.newCall(request).await()
+            assertEquals(504, response.code)
         }
     }
 }

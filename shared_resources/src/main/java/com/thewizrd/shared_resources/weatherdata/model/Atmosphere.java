@@ -191,11 +191,11 @@ public class Atmosphere extends CustomJsonObject {
 
             // "pressure_mb" : ""
             writer.name("pressure_mb");
-            writer.value(pressureMb);
+            writer.value(NumberUtils.toJSONValue(pressureMb));
 
             // "pressure_in" : ""
             writer.name("pressure_in");
-            writer.value(pressureIn);
+            writer.value(NumberUtils.toJSONValue(pressureIn));
 
             // "pressure_trend" : ""
             writer.name("pressure_trend");
@@ -203,19 +203,19 @@ public class Atmosphere extends CustomJsonObject {
 
             // "visibility_mi" : ""
             writer.name("visibility_mi");
-            writer.value(visibilityMi);
+            writer.value(NumberUtils.toJSONValue(visibilityMi));
 
             // "visibility_km" : ""
             writer.name("visibility_km");
-            writer.value(visibilityKm);
+            writer.value(NumberUtils.toJSONValue(visibilityKm));
 
             // "dewpoint_f" : ""
             writer.name("dewpoint_f");
-            writer.value(dewpointF);
+            writer.value(NumberUtils.toJSONValue(dewpointF));
 
             // "dewpoint_c" : ""
             writer.name("dewpoint_c");
-            writer.value(dewpointC);
+            writer.value(NumberUtils.toJSONValue(dewpointC));
 
             // }
             writer.endObject();

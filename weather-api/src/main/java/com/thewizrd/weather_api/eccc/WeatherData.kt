@@ -1,5 +1,6 @@
 package com.thewizrd.weather_api.eccc
 
+import android.annotation.SuppressLint
 import com.thewizrd.shared_resources.utils.ConversionMethods
 import com.thewizrd.shared_resources.utils.DateTimeUtils
 import com.thewizrd.shared_resources.utils.getBeaufortScale
@@ -16,11 +17,15 @@ import com.thewizrd.shared_resources.weatherdata.model.Location
 import com.thewizrd.shared_resources.weatherdata.model.TextForecast
 import com.thewizrd.shared_resources.weatherdata.model.Weather
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
+@SuppressLint("VisibleForTests")
 fun createWeatherData(root: LocationResponseItem): Weather {
     return Weather().apply {
         val now = root.lastUpdated?.let {
@@ -153,15 +158,29 @@ fun createAtmosphere(observation: Observation): Atmosphere {
 
 fun createAstronomy(riseSet: RiseSet?): Astronomy {
     return Astronomy().apply {
-        riseSet?.rise?.let {
-            sunrise = it.epochTimeRounded?.toLongOrNull()?.let { riseEpoch ->
-                Instant.ofEpochSecond(riseEpoch).atZone(ZoneOffset.UTC).toLocalDateTime()
-            }
+        val now = LocalDate.now()
+
+        riseSet?.rise?.let { riseTime ->
+            sunrise = runCatching {
+                riseTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
+                }
+            }.recoverCatching {
+                riseTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H'h'mm")).atDate(now)
+                }
+            }.getOrNull()
         }
-        riseSet?.set?.let {
-            sunset = it.epochTimeRounded?.toLongOrNull()?.let { setEpoch ->
-                Instant.ofEpochSecond(setEpoch).atZone(ZoneOffset.UTC).toLocalDateTime()
-            }
+        riseSet?.set?.let { setTime ->
+            sunset = runCatching {
+                setTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H:mm")).atDate(now)
+                }
+            }.recoverCatching {
+                setTime.time?.let { time24hr ->
+                    LocalTime.parse(time24hr, DateTimeFormatter.ofPattern("H'h'mm")).atDate(now)
+                }
+            }.getOrNull()
         }
 
         if (sunrise == null) {

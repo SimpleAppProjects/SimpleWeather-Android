@@ -11,8 +11,6 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Build
 import android.os.Bundle
-import android.os.StrictMode
-import android.os.StrictMode.VmPolicy
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
@@ -112,38 +110,6 @@ class App : Application(), ActivityLifecycleCallbacks, Configuration.Provider {
 
             registerCommonReceiver()
             initializeExtras()
-        }
-
-        if (BuildConfig.DEBUG) {
-            val threadPolicy = StrictMode.ThreadPolicy.Builder()
-                .detectCustomSlowCalls()
-                .penaltyLog()
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                threadPolicy.detectResourceMismatches()
-            }
-
-            StrictMode.setThreadPolicy(threadPolicy.build())
-
-            val vmPolicy = VmPolicy.Builder()
-                .detectActivityLeaks()
-                .detectLeakedClosableObjects()
-                .detectLeakedRegistrationObjects()
-                .detectLeakedSqlLiteObjects()
-                .penaltyLog()
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                vmPolicy.detectCleartextNetwork()
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                vmPolicy.detectNonSdkApiUsage()
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                vmPolicy.detectIncorrectContextUse()
-                    .detectUnsafeIntentLaunch()
-            }
-
-            StrictMode.setVmPolicy(vmPolicy.build())
         }
 
         val oldHandler = Thread.getDefaultUncaughtExceptionHandler()

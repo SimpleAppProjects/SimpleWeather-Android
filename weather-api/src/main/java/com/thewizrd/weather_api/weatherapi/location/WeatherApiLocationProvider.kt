@@ -21,6 +21,7 @@ import com.thewizrd.weather_api.keys.Keys
 import com.thewizrd.weather_api.locationdata.WeatherLocationProviderImpl
 import com.thewizrd.weather_api.utils.APIRequestUtils.checkForErrors
 import com.thewizrd.weather_api.utils.APIRequestUtils.checkRateLimit
+import com.thewizrd.weather_api.utils.addAndroidPackageHeader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.CacheControl
@@ -91,6 +92,7 @@ class WeatherApiLocationProvider : WeatherLocationProviderImpl() {
                 )
                 .get()
                 .url(String.format(QUERY_URL, key, URLEncoder.encode(ac_query, "UTF-8"), locale))
+                .addAndroidPackageHeader(context)
                 .build()
 
             // Connect to webstream
@@ -104,6 +106,9 @@ class WeatherApiLocationProvider : WeatherLocationProviderImpl() {
             val arrListType = listType<LocationItem>()
             val root = JSONParser.deserializer<List<LocationItem>>(stream, arrListType)
 
+            // End Stream
+            stream.closeQuietly()
+
             requireNotNull(root) { "List<LocationItem> is null" }
 
             for (result in root) {
@@ -115,9 +120,6 @@ class WeatherApiLocationProvider : WeatherLocationProviderImpl() {
                     if (maxResults <= 0) break
                 }
             }
-
-            // End Stream
-            stream.closeQuietly()
         } catch (ex: Exception) {
             if (ex is IOException) {
                 wEx = WeatherException(ErrorStatus.NETWORKERROR, ex)
@@ -199,6 +201,7 @@ class WeatherApiLocationProvider : WeatherLocationProviderImpl() {
                         locale
                     )
                 )
+                .addAndroidPackageHeader(context)
                 .build()
 
             // Connect to webstream

@@ -43,6 +43,44 @@ internal val wearColorScheme: ColorScheme = ColorScheme(
     outlineVariant = Color(0xFF43474E),
 )
 
+internal val premiumColorScheme: ColorScheme = ColorScheme(
+    primary = Color(0xFFFFEC9D),
+    primaryContainer = Color(0xFFFFDD00),
+    primaryDim = Color(0xFFFFDD00),
+    onPrimary = Color(0xFF655700),
+    onPrimaryContainer = Color(0xFF5C4F00),
+
+    secondary = Color(0xFFAE9E53),
+    secondaryContainer = Color(0xFF554903),
+    secondaryDim = Color(0xFFE7D583),
+    onSecondary = Color(0xFF262000),
+    onSecondaryContainer = Color(0xFFE7D483),
+
+    tertiary = Color(0xFFFFEC9D),
+    tertiaryContainer = Color(0xFFF8DE5C),
+    tertiaryDim = Color(0xFFEAD050),
+    onTertiary = Color(0xFF655700),
+    onTertiaryContainer = Color(0xFF5C4F00),
+
+    surfaceContainer = Color(0xFF1F1901),
+    surfaceContainerLow = Color(0xFF181300),
+    surfaceContainerHigh = Color(0xFF251F02),
+    onSurface = Color(0xFFF4E6AF),
+    onSurfaceVariant = Color(0xFFB7AB79),
+
+    error = Color(0xFFFF7351),
+    errorDim = Color(0xFFBA1B1B),
+    errorContainer = Color(0xFF932408),
+    onError = Color(0xFF450900),
+    onErrorContainer = Color(0xFFFFD1C7),
+
+    //background = Color(0xFF111418),
+    //onBackground = Color(0xFFE1E2E8),
+
+    outline = Color(0xFF807548),
+    outlineVariant = Color(0xFF51481F),
+)
+
 val wearTileColorScheme = androidx.wear.protolayout.material3.ColorScheme(
     primary = LayoutColor(wearColorScheme.primary.toArgb()),
     onPrimary = LayoutColor(wearColorScheme.onPrimary.toArgb()),

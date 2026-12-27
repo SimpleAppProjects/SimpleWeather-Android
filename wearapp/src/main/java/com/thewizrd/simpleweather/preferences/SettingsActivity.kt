@@ -64,8 +64,10 @@ import com.thewizrd.shared_resources.wearable.WearableDataSync
 import com.thewizrd.shared_resources.weatherdata.WeatherAPI
 import com.thewizrd.simpleweather.BuildConfig
 import com.thewizrd.simpleweather.R
+import com.thewizrd.simpleweather.extras.createPremiumPreference
 import com.thewizrd.simpleweather.extras.enableAdditionalRefreshIntervals
 import com.thewizrd.simpleweather.extras.isIconPackSupported
+import com.thewizrd.simpleweather.extras.isPremiumSupported
 import com.thewizrd.simpleweather.extras.isWeatherAPISupported
 import com.thewizrd.simpleweather.extras.navigateToPremiumFragment
 import com.thewizrd.simpleweather.extras.navigateUnsupportedIconPack
@@ -140,6 +142,7 @@ class SettingsActivity : UserLocaleActivity() {
         companion object {
             // Preference Keys
             private const val KEY_ABOUTAPP = "key_aboutapp"
+            private const val KEY_PREMIUM = "key_premium"
             private const val KEY_BGLOCATIONACCESS = "key_bglocationaccess"
             private const val KEY_CONNSTATUS = "key_connectionstatus"
             private const val KEY_APIREGISTER = "key_apiregister"
@@ -166,6 +169,9 @@ class SettingsActivity : UserLocaleActivity() {
         private lateinit var generalCategory: PreferenceCategory
         private lateinit var apiCategory: PreferenceCategory
         private lateinit var syncCategory: PreferenceCategory
+        private lateinit var aboutCategory: PreferenceCategory
+
+        private var premiumPref: Preference? = null
 
         // Intent queue
         private val intentQueue = mutableSetOf<FilterComparison>()
@@ -730,6 +736,24 @@ class SettingsActivity : UserLocaleActivity() {
 
             connStatusPref = findPreference(KEY_CONNSTATUS)!!
             connStatusPref.isVisible = !BuildConfig.IS_NONGMS
+
+            val aboutPref = findPreference<Preference>(KEY_ABOUTAPP)!!
+            aboutCategory = aboutPref.parent as PreferenceCategory
+
+            if (isPremiumSupported()) {
+                premiumPref = createPremiumPreference()
+            }
+
+            // Remove if subs are not supported
+            if (!isPremiumSupported()) {
+                premiumPref?.let {
+                    aboutCategory.removePreference(it)
+                }
+            } else if (aboutCategory.findPreference<Preference>(KEY_PREMIUM) == null) {
+                premiumPref?.let {
+                    aboutCategory.addPreference(it)
+                }
+            }
         }
 
         private fun updateBGLocationPrefState() {
