@@ -12,15 +12,31 @@ on:
       - 'v*'
 
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build job to run'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+      tag:
+        description: 'Tag to build (optional; defaults to selected branch or tag)'
+        required: false
+        type: string
 
 jobs:
   debug:
     name: Debug APK
-    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+    if: >-
+      (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.build_type == 'debug')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
         with:
+          ref: ${{ inputs.tag && (startsWith(inputs.tag, 'refs/tags/') && inputs.tag || format('refs/tags/{0}', inputs.tag)) || '' }}
           submodules: true
       # Set Current Date As Env Variable
       - name: Set current date as env variable
@@ -61,12 +77,30 @@ jobs:
           path: wearapp-${{ env.variant }}-debug.apk
   release:
     name: Release APK
-    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.build_type == 'release')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
         with:
+          ref: ${{ inputs.tag && (startsWith(inputs.tag, 'refs/tags/') && inputs.tag || format('refs/tags/{0}', inputs.tag)) || '' }}
           submodules: true
+      # Resolve release tag
+      - name: Resolve release tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="${INPUT_TAG#refs/tags/}"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          else
+            TAG=""
+          fi
+          echo "release_tag=$TAG" >> "$GITHUB_ENV"
       # Set Current Date As Env Variable
       - name: Set current date as env variable
         run: echo "date_today=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
@@ -131,11 +165,12 @@ jobs:
           path: wearapp-${{ env.variant }}-release.apk
       # Prepare Github release
       - name: Upload files to a GitHub release
+        if: ${{ env.release_tag != '' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref }}
+          tag_name: ${{ env.release_tag }}
           draft: true
-          name: ${{ format('SimpleWeather{0} {1}', ':', github.ref) }}
+          name: ${{ format('SimpleWeather{0} {1}', ':', env.release_tag) }}
           target_commitish: public
           generate_release_notes: true
           preserve_order: true
